@@ -1,0 +1,488 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Para Ti | 1 Año y 3 Meses</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Three.js para efectos 3D -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    
+    <!-- Fuentes de Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Playfair+Display:ital,wght@0,400;0,600;1,400&family=Lato:wght@300;400&display=swap" rel="stylesheet">
+    
+    <!-- Animaciones AOS -->
+    <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
+    <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+
+    <!-- Configuración de Colores Azul Pastel -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'pastel-bg': '#f0f8ff', /* Alice Blue */
+                        'pastel-text': '#2c3e50', /* Azul oscuro elegante */
+                        'pastel-accent': '#a7c7e7', /* Azul pastel suave */
+                        'pastel-primary': '#5d8aa8', /* Azul acero suave */
+                        'pastel-light': '#e6f3ff',
+                    },
+                    fontFamily: {
+                        'serif': ['"Playfair Display"', 'serif'],
+                        'script': ['"Great Vibes"', 'cursive'],
+                        'body': ['"Lato"', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Estilos base */
+        body {
+            background-color: #f0f8ff;
+            color: #2c3e50;
+            overflow-x: hidden;
+        }
+
+        /* Glassmorphism Azulado */
+        .glass {
+            background: rgba(255, 255, 255, 0.6);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.8);
+            box-shadow: 0 4px 30px rgba(167, 199, 231, 0.2);
+        }
+
+        .glass-card {
+            background: rgba(255, 255, 255, 0.7);
+            backdrop-filter: blur(8px);
+            border: 1px solid rgba(230, 243, 255, 0.6);
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .glass-card:hover {
+            transform: translateY(-5px);
+            background: rgba(255, 255, 255, 0.95);
+            box-shadow: 0 15px 35px rgba(93, 138, 168, 0.2);
+            border-color: #a7c7e7;
+        }
+
+        /* Canvas 3D detrás */
+        #canvas-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            opacity: 0.7;
+            pointer-events: none;
+        }
+
+        /* Textos */
+        h1, h2, h3 { letter-spacing: 0.02em; }
+        
+        /* Inputs */
+        .auth-input {
+            background: transparent;
+            border: none;
+            border-bottom: 1px solid #a7c7e7;
+            text-align: center;
+            font-family: 'Playfair Display', serif;
+            font-size: 1.2rem;
+            outline: none;
+            transition: all 0.3s ease;
+            color: #2c3e50;
+        }
+        .auth-input:focus {
+            border-bottom: 2px solid #5d8aa8;
+            letter-spacing: 1px;
+        }
+
+        /* Scrollbar */
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #f0f8ff; }
+        ::-webkit-scrollbar-thumb { background: #a7c7e7; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #5d8aa8; }
+
+        /* Animaciones */
+        .modal {
+            transition: opacity 0.4s ease, visibility 0.4s ease;
+            opacity: 0;
+            visibility: hidden;
+        }
+        .modal.active { opacity: 1; visibility: visible; }
+        
+        .locked-content {
+            display: none;
+            animation: fadeIn 1s ease;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body class="antialiased selection:bg-pastel-accent selection:text-white">
+
+    <div id="canvas-container"></div>
+
+    <!-- NAVEGACIÓN -->
+    <header class="fixed top-0 w-full z-50 glass px-6 py-4 flex justify-between items-center">
+        <div class="text-3xl font-script text-pastel-primary">1 Año & 3 Meses</div>
+        <nav class="hidden md:flex space-x-8 font-serif text-lg text-pastel-text">
+            <a href="#intro" class="hover:text-pastel-primary transition">Inicio</a>
+            <a href="#letters" class="hover:text-pastel-primary transition">Cartas</a>
+            <a href="#book" class="hover:text-pastel-primary transition">El Libro</a>
+            <a href="#private" class="hover:text-pastel-primary transition">Futuro</a>
+        </nav>
+    </header>
+
+    <!-- A. INTRODUCCIÓN -->
+    <section id="intro" class="min-h-screen flex flex-col justify-center items-center text-center px-4 relative pt-20">
+        <div data-aos="fade-up" data-aos-duration="1500" class="max-w-3xl mx-auto z-10">
+            <h2 class="font-script text-5xl md:text-7xl text-pastel-accent mb-2">Mi universo eres tú</h2>
+            <h1 class="font-serif text-5xl md:text-7xl font-bold mb-8 leading-tight text-pastel-text">
+                Feliz Aniversario,<br><span class="font-script text-pastel-primary">Mi Solecito</span>
+            </h1>
+            
+            <div class="glass p-8 md:p-12 rounded-xl shadow-lg border-t border-white/80 relative overflow-hidden">
+                <div class="absolute -top-10 -left-10 w-32 h-32 bg-blue-100 rounded-full mix-blend-multiply filter blur-2xl opacity-60 animate-blob"></div>
+                <div class="absolute -bottom-10 -right-10 w-32 h-32 bg-blue-200 rounded-full mix-blend-multiply filter blur-2xl opacity-60 animate-blob animation-delay-2000"></div>
+                
+                <p class="font-serif text-xl md:text-2xl italic leading-relaxed text-pastel-text relative z-10">
+                    “Mi niña hermosa, este espacio existe porque tú existes.<br>
+                    Porque desde hace 1 año y 3 meses descubrí que tu risa ilumina mis días,
+                    y tu presencia me enseñó que el amor puede sentirse como un hogar.<br>
+                    Aquí guardo nuestros recuerdos, nuestras palabras, nuestros secretos,
+                    y cada poema que nació de mirarte.<br><br>
+                    Bienvenida a tu regalo:<br>
+                    <span class="text-pastel-primary font-bold">un universo construido solo para ti, princesa.”</span>
+                </p>
+            </div>
+        </div>
+    </section>
+
+    <!-- B. 11 CARTAS -->
+    <section id="letters" class="py-24 px-4 md:px-12 relative">
+        <div class="max-w-6xl mx-auto">
+            <h2 data-aos="fade-right" class="font-script text-6xl md:text-7xl text-center mb-16 text-pastel-primary opacity-80">Fragmentos de mi alma</h2>
+            
+            <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
+                <!-- JS generará las cartas -->
+            </div>
+        </div>
+    </section>
+
+    <!-- C. EL LIBRO (Protegido) -->
+    <section id="book" class="py-24 px-4 min-h-screen flex flex-col items-center justify-center bg-gradient-to-b from-transparent to-white/40">
+        <div class="max-w-4xl w-full">
+            <div class="text-center mb-12">
+                <h2 class="font-serif text-4xl md:text-5xl mb-4 text-pastel-text">Nuestra Historia Escrita</h2>
+                <p class="font-body text-xs tracking-widest uppercase text-pastel-text/60">Solo para tus ojos</p>
+            </div>
+
+            <!-- Lock Libro -->
+            <div id="book-lock" class="glass max-w-md mx-auto p-10 rounded-xl text-center transform transition-all duration-500 shadow-xl">
+                <div class="mb-6 text-pastel-primary">
+                    <svg class="w-12 h-12 mx-auto opacity-70" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"></path></svg>
+                </div>
+                <p class="font-serif italic mb-6 text-lg">Para leer mi corazón, dime cómo te llamo...</p>
+                <input type="password" id="book-pass" placeholder="Contraseña" class="auth-input w-full mb-6 pb-2">
+                <button onclick="checkBookPassword()" class="px-8 py-3 bg-pastel-primary text-white font-serif italic text-lg hover:bg-pastel-text transition duration-300 rounded-full shadow-md">Abrir Libro</button>
+                <p id="book-error" class="text-red-400 text-sm mt-4 opacity-0 transition-opacity">La llave no es correcta, preciosa.</p>
+            </div>
+
+            <!-- Contenido Libro -->
+            <div id="book-content" class="locked-content glass p-8 md:p-16 rounded-lg shadow-2xl relative border-t-4 border-pastel-primary bg-white/80">
+                <div class="absolute top-4 right-6 opacity-10 font-script text-8xl text-pastel-primary pointer-events-none">Amor</div>
+                <div class="prose prose-blue max-w-none font-serif text-lg leading-loose text-slate-700">
+                    <div id="book-text"></div>
+                </div>
+                <div class="mt-12 text-center">
+                    <span class="font-script text-4xl text-pastel-primary">Por siempre tuyo.</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- D. SECCIÓN PRIVADA (FUTURO) -->
+    <section id="private" class="py-24 px-4 flex flex-col items-center justify-center relative overflow-hidden min-h-screen">
+        <div class="absolute inset-0 bg-blue-50/50 z-0"></div>
+        
+        <div class="relative z-10 max-w-3xl w-full text-center">
+            <h2 class="font-script text-6xl mb-8 text-pastel-text">En un futuro también</h2>
+            
+            <div id="private-lock" class="glass p-8 rounded-xl shadow-lg max-w-md mx-auto">
+                <p class="font-serif italic mb-4">¿Quiénes somos en este mundo?</p>
+                <input type="password" id="private-pass" placeholder="Contraseña" class="auth-input w-full mb-6 pb-2">
+                <button onclick="checkPrivatePassword()" class="px-8 py-2 border border-pastel-primary text-pastel-primary hover:bg-pastel-primary hover:text-white rounded-full transition duration-300 font-serif">Entrar</button>
+                <p id="private-error" class="text-red-400 text-sm mt-4 opacity-0">Inténtalo de nuevo, mi niña hermosa.</p>
+            </div>
+
+            <div id="private-content" class="locked-content mt-8">
+                <!-- El contenido se inyectará aquí -->
+            </div>
+        </div>
+    </section>
+
+    <!-- FOOTER -->
+    <footer class="py-12 text-center font-serif text-pastel-text/60 text-sm relative z-10 glass border-t border-white">
+        <p>Hecho con cada latido de mi corazón.</p>
+        <p class="font-script text-3xl mt-2 text-pastel-primary">Para mi Solecito</p>
+    </footer>
+
+    <!-- MODAL CARTAS -->
+    <div id="letter-modal" class="modal fixed inset-0 z-[100] flex items-center justify-center px-4">
+        <div class="absolute inset-0 bg-slate-900/20 backdrop-blur-sm" onclick="closeModal()"></div>
+        <div class="relative bg-white w-full max-w-lg p-10 md:p-16 shadow-2xl rounded-lg transform transition-transform duration-500 scale-95" id="modal-content">
+            <button onclick="closeModal()" class="absolute top-4 right-4 text-slate-400 hover:text-pastel-primary transition">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1" d="M6 18L18 6M6 6l12 12"></path></svg>
+            </button>
+
+            <div class="text-center">
+                <h3 id="modal-title" class="font-script text-5xl text-pastel-primary mb-6"></h3>
+                <div class="w-12 h-[1px] bg-pastel-accent mx-auto mb-6"></div>
+                <p id="modal-body" class="font-serif text-xl md:text-2xl italic leading-relaxed text-slate-600"></p>
+            </div>
+        </div>
+    </div>
+
+    <!-- SCRIPTS -->
+    <script>
+        AOS.init({ once: true, offset: 100, duration: 1000, easing: 'ease-out-cubic' });
+
+        const poems = [
+            { title: "Primer Latido", body: "Tu risa abrió mi piel, y adentro encontré un hogar. Cada latido desde entonces murmura tu nombre; mi luna, mi ternura, mi destino." },
+            { title: "Cómplices", body: "Cuando te pienso, la noche se desnuda conmigo; tus manos escriben mapas en mí, y tus labios prometen quedarse donde más te deseo." },
+            { title: "Tu Mirada", body: "En tus ojos aprendí a vivir lento. Me sostienen incluso cuando dudo. Eres mi calma y mi impulso." },
+            { title: "Nuestra Memoria", body: "Las Antenas fue nuestro origen. Allí tu paso me tembló el alma. Desde entonces el tiempo se inclina hacia ti." },
+            { title: "Tu Esencia", body: "Tu piel revela verdades que solo yo sé. Me pierdo en tu nombre, me encuentro en tu aliento." },
+            { title: "Secreto Nocturno", body: "Bajo la noche te nombro con deseo. Soy tuyo en secreto y en todas mis formas." },
+            { title: "Mi Promesa", body: "Prometo cuidar de ti con asombro, aprender tus silencios y celebrar cada una de tus luces." },
+            { title: "Cartografía", body: "Tus manos dibujan mi cuerpo. Tus besos son la ruta que sigo sin prisa." },
+            { title: "Melodía Táctil", body: "Cuando mis dedos rozan tu piel, el mundo deja de existir. Eres música escrita en susurros." },
+            { title: "Instante Puro", body: "A veces te miro y la emoción me sostiene. Lloraría de amor por cada segundo que me regalas." },
+            { title: "Eternidad", body: "Eres mi hábito favorito. El suspiro que salva mis días. Mi eternidad paciente." }
+        ];
+
+        // GENERAR CARTAS
+        const lettersContainer = document.querySelector('#letters div');
+        poems.forEach((poem, index) => {
+            const card = document.createElement('div');
+            card.className = 'glass-card p-8 flex flex-col items-center justify-center cursor-pointer min-h-[220px] group relative overflow-hidden rounded-xl';
+            card.setAttribute('data-aos', 'fade-up');
+            card.setAttribute('data-aos-delay', index * 50);
+            card.onclick = () => openModal(poem.title, poem.body);
+            
+            card.innerHTML = `
+                <div class="absolute inset-0 bg-gradient-to-tr from-pastel-accent/20 to-transparent opacity-0 group-hover:opacity-100 transition duration-500"></div>
+                <span class="font-script text-5xl text-pastel-accent/30 group-hover:text-pastel-primary transition duration-300 mb-2">${index + 1}</span>
+                <h3 class="font-serif text-2xl italic text-slate-700 group-hover:tracking-wider transition-all duration-300 relative z-10">${poem.title}</h3>
+                <div class="w-0 group-hover:w-12 h-[1px] bg-pastel-primary mt-4 transition-all duration-500"></div>
+            `;
+            lettersContainer.appendChild(card);
+        });
+
+        // MODAL
+        const modal = document.getElementById('letter-modal');
+        const modalTitle = document.getElementById('modal-title');
+        const modalBody = document.getElementById('modal-body');
+        const modalContent = document.getElementById('modal-content');
+
+        function openModal(title, body) {
+            modalTitle.innerText = title;
+            modalBody.innerText = body;
+            modal.classList.add('active');
+            setTimeout(() => {
+                modalContent.classList.remove('scale-95');
+                modalContent.classList.add('scale-100');
+            }, 50);
+        }
+
+        function closeModal() {
+            modalContent.classList.remove('scale-100');
+            modalContent.classList.add('scale-95');
+            setTimeout(() => { modal.classList.remove('active'); }, 300);
+        }
+
+        // CONTRASEÑA LIBRO
+        function checkBookPassword() {
+            const input = document.getElementById('book-pass');
+            const error = document.getElementById('book-error');
+            const lock = document.getElementById('book-lock');
+            const content = document.getElementById('book-content');
+            const bookText = document.getElementById('book-text');
+
+            if (input.value.trim().toLowerCase() === "mi solecito") {
+                error.style.opacity = "0";
+                lock.style.opacity = "0";
+                setTimeout(() => {
+                    lock.style.display = "none";
+                    content.style.display = "block";
+                    bookText.innerHTML = `
+                        <h4 class="text-2xl font-bold mb-4 text-pastel-primary">PRÓLOGO</h4>
+                        <p class="mb-8">Desde Las Antenas hasta hoy, cada paso contigo ha sido una lección de ternura y un desafío a mi silencio. Este libro guarda lo que tu amor hizo posible en mí.</p>
+                        <h4 class="text-2xl font-bold mb-4 text-pastel-primary">CAPÍTULO 1 — Tu llegada</h4>
+                        <p class="mb-8">Llegaste como quien abre un cielo. Tu forma de existir, tu risa, tu fuerza… y yo sin aviso aprendí a quererte. Me hice alumno de tu luz.</p>
+                        <h4 class="text-2xl font-bold mb-4 text-pastel-primary">CAPÍTULO 2 — Las pequeñas ceremonias</h4>
+                        <p class="mb-8">Tus mañanas, tus cafés, tus mensajes breves que cambian mi día. Aprendí que contigo incluso lo pequeño tiene brillo.</p>
+                        <h4 class="text-2xl font-bold mb-4 text-pastel-primary">CAPÍTULO 3 — Deseo y refugio</h4>
+                        <p class="mb-8">En tus brazos encontré fuego y paz. El deseo contigo es suave, respetuoso y profundo. No solo te deseo: te admiro.</p>
+                        <h4 class="text-2xl font-bold mb-4 text-pastel-primary">CAPÍTULO 4 — Erotismo y poesía</h4>
+                        <p class="mb-8">Tu piel escribe poesía antigua. Cada caricia tuya queda marcada en mi memoria. Te deseo con gratitud y devoción.</p>
+                        <h4 class="text-2xl font-bold mb-4 text-pastel-primary">CAPÍTULO 5 — Gracias</h4>
+                        <p class="mb-8">Gracias por ser hogar, paciencia y destino. Por tu tiempo, tu amor y la forma en que haces mis días más vivos.</p>
+                        <h4 class="text-2xl font-bold mb-4 text-pastel-primary">EPÍLOGO</h4>
+                        <p class="mb-8">Este libro no alcanza a decir lo mucho que eres. Solo intenta nombrarte para siempre. Te amo.</p>
+                    `;
+                }, 500);
+            } else {
+                error.style.opacity = "1";
+            }
+        }
+
+        // CONTRASEÑA SECCIÓN PRIVADA (FUTURO)
+        function checkPrivatePassword() {
+            const input = document.getElementById('private-pass');
+            const error = document.getElementById('private-error');
+            const lock = document.getElementById('private-lock');
+            const content = document.getElementById('private-content');
+
+            if (input.value.trim().toLowerCase() === "tu y yo") {
+                error.style.opacity = "0";
+                lock.style.display = "none";
+                content.style.display = "block";
+                
+                // Inyectar el texto especial
+                content.innerHTML = `
+                    <div class="glass p-8 md:p-12 border border-pastel-accent/30 shadow-2xl rounded-xl bg-white/80 text-left mx-auto transform transition-all animate-[fadeIn_1s_ease-out]">
+                        <p class="font-serif text-xl md:text-2xl text-slate-700 mb-8 leading-relaxed">
+                            <span class="font-script text-4xl text-pastel-primary">Mi solecito,</span><br><br>
+                            Cuando pienso en nuestro futuro, siento que el mundo entero se acomoda para que tú y yo caminemos de la mano hasta donde la vida nos quiera llevar. Sueño con el día en que despierte y lo primero que vea sean tus ojitos brillando cerquita de los míos, iluminando mis mañanas igual que iluminas mi corazón.
+                        </p>
+                        
+                        <p class="font-serif text-xl md:text-2xl text-slate-700 mb-8 leading-relaxed">
+                            Quiero casarme contigo, construir un hogar donde cada rincón tenga un pedacito de nosotros, donde el amor no sea una palabra, sino la forma en la que vivimos día con día. Quiero una familia contigo, pequeños rayitos de luz que nazcan del amor tan grande que siento por ti. Quiero que todos mis caminos me lleven siempre a ti.
+                        </p>
+
+                        <p class="font-serif text-xl md:text-2xl text-slate-700 mb-8 leading-relaxed">
+                            Quiero ser tu refugio, ese lugar seguro donde puedas descansar, donde puedas llorar, reír, soñar y ser tú sin miedo a nada. Quiero protegerte, cuidarte y abrazarte cada vez que lo necesites, porque tu paz será siempre mi prioridad.
+                        </p>
+
+                        <div class="bg-pastel-light/50 p-6 rounded-lg border-l-4 border-pastel-primary my-8">
+                            <p class="font-script text-3xl text-pastel-primary mb-4">Y aquí va mi promesa:</p>
+                            <ul class="font-serif text-lg md:text-xl text-slate-600 space-y-2 italic">
+                                <li>✨ Por mi parte, siempre voy a estar para ti.</li>
+                                <li>✨ En tus días buenos, para celebrarte.</li>
+                                <li>✨ En tus días difíciles, para sostenerte.</li>
+                                <li>✨ En cada etapa de tu vida, para caminar contigo.</li>
+                            </ul>
+                        </div>
+
+                        <p class="font-serif text-xl md:text-2xl text-slate-700 text-center mt-12 font-semibold">
+                            Porque tú eres mi todo, mi destino, mi amor, mi solecito…<br>
+                            <span class="text-pastel-primary block mt-4 font-script text-5xl">Y solo quiero un futuro donde tú y yo seamos siempre “nosotros”.</span>
+                        </p>
+                    </div>
+                `;
+            } else {
+                error.style.opacity = "1";
+            }
+        }
+
+        // THREE.JS FONDO AZUL
+        const initThreeJS = () => {
+            const container = document.getElementById('canvas-container');
+            const scene = new THREE.Scene();
+            scene.fog = new THREE.FogExp2(0xf0f8ff, 0.002);
+
+            const camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
+            camera.position.z = 30;
+
+            const renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true });
+            renderer.setSize(window.innerWidth, window.innerHeight);
+            renderer.setPixelRatio(window.devicePixelRatio);
+            container.appendChild(renderer.domElement);
+
+            // Corazón
+            const heartShape = new THREE.Shape();
+            const x = 0, y = 0;
+            heartShape.moveTo(x + 5, y + 5);
+            heartShape.bezierCurveTo(x + 5, y + 5, x + 4, y, x, y);
+            heartShape.bezierCurveTo(x - 6, y, x - 6, y + 7,x - 6, y + 7);
+            heartShape.bezierCurveTo(x - 6, y + 11, x - 3, y + 15.4, x + 5, y + 19);
+            heartShape.bezierCurveTo(x + 12, y + 15.4, x + 16, y + 11, x + 16, y + 7);
+            heartShape.bezierCurveTo(x + 16, y + 7, x + 16, y, x + 10, y);
+            heartShape.bezierCurveTo(x + 7, y, x + 5, y + 5, x + 5, y + 5);
+
+            const geometry = new THREE.ShapeGeometry(heartShape);
+            const material = new THREE.MeshBasicMaterial({ 
+                color: 0x5d8aa8, 
+                transparent: true,
+                opacity: 0.08,
+                side: THREE.DoubleSide,
+                wireframe: true
+            });
+            const heartMesh = new THREE.Mesh(geometry, material);
+            heartMesh.rotation.z = Math.PI;
+            heartMesh.scale.set(0.5, 0.5, 0.5);
+            heartMesh.position.y = 5;
+            scene.add(heartMesh);
+
+            // Partículas
+            const particlesGeometry = new THREE.BufferGeometry();
+            const particlesCount = 700;
+            const posArray = new Float32Array(particlesCount * 3);
+            for(let i = 0; i < particlesCount * 3; i++) {
+                posArray[i] = (Math.random() - 0.5) * 60;
+            }
+            particlesGeometry.setAttribute('position', new THREE.BufferAttribute(posArray, 3));
+
+            const canvas = document.createElement('canvas');
+            canvas.width = 32; canvas.height = 32;
+            const context = canvas.getContext('2d');
+            const gradient = context.createRadialGradient(16, 16, 0, 16, 16, 16);
+            gradient.addColorStop(0, 'rgba(167, 199, 231, 1)'); 
+            gradient.addColorStop(1, 'rgba(255,255,255,0)');
+            context.fillStyle = gradient;
+            context.fillRect(0,0,32,32);
+            const texture = new THREE.CanvasTexture(canvas);
+
+            const particlesMaterial = new THREE.PointsMaterial({
+                size: 0.5,
+                map: texture,
+                transparent: true,
+                opacity: 0.6,
+                color: 0xa7c7e7,
+                blending: THREE.AdditiveBlending
+            });
+            const particlesMesh = new THREE.Points(particlesGeometry, particlesMaterial);
+            scene.add(particlesMesh);
+
+            const animate = () => {
+                requestAnimationFrame(animate);
+                heartMesh.rotation.y += 0.002;
+                particlesMesh.rotation.y -= 0.0005;
+                particlesMesh.rotation.x += 0.0002;
+                renderer.render(scene, camera);
+            };
+            animate();
+
+            window.addEventListener('resize', () => {
+                camera.aspect = window.innerWidth / window.innerHeight;
+                camera.updateProjectionMatrix();
+                renderer.setSize(window.innerWidth, window.innerHeight);
+            });
+        }
+        window.addEventListener('load', initThreeJS);
+    </script>
+</body>
+</html>
